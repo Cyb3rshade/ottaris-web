@@ -1,0 +1,361 @@
+/* Otter-Memory (404-Seite). Erzeugt mit werkzeug/memory-bauen.cjs, nicht von Hand ändern. */
+.spiel-wrap { display: none; width: min(100%, 440px); margin-top: 32px; text-align: center; }
+.spiel-nein { margin-top: 24px; font-size: 14px; color: var(--muted); }
+@supports selector(:has(a)) { .spiel-wrap { display: block; } .spiel-nein { display: none; } }
+.spiel-wrap h2 { font-size: 26px; }
+.spiel-text { margin: 8px auto 16px; max-width: 40ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.spiel { position: relative; counter-reset: zug paare; }
+.stand { margin: 0 0 12px; font-size: 14px; font-weight: 700; letter-spacing: .04em; color: var(--accent); }
+.cz::before { content: counter(zug); } .cp::before { content: counter(paare); }
+.i { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; display: none; }
+.l { display: none; position: absolute; inset: 0; z-index: 2; cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; }
+.d { display: none; }
+/* Zähler-Marker müssen ein Kästchen haben (ausgeblendete Elemente zählen nicht), sind aber unsichtbar */
+.zm, .pm { position: absolute; width: 0; height: 0; overflow: hidden; }
+.brett { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 auto; }
+.k { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; min-height: 64px; }
+.rueck, .vorn { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 14px; }
+.rueck { background: url("/img/zeichen.svg") center / 70% no-repeat, linear-gradient(160deg, #1E2E52, #091226); box-shadow: inset 0 0 0 1.5px var(--rule), 0 6px 14px rgba(0, 0, 0, .28); }
+.vorn { opacity: 0; transition: opacity .2s; background: var(--himmel); color: var(--hellgold); box-shadow: inset 0 0 0 1.5px var(--rule); }
+@media (prefers-color-scheme: light) { .vorn { background: #FFFFFF; color: var(--dunkelgold); } }
+.sym { width: 56%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ende { display: none; margin: 16px auto 0; max-width: 36ch; padding: 12px 16px; border-radius: 14px; font-weight: 600; line-height: 1.4; background: var(--pill-bg); box-shadow: inset 0 0 0 1px var(--pill-line); }
+.aktionen .btn { background: transparent; border: 0; cursor: pointer; color: var(--ink); font: inherit; font-weight: 700; }
+.aktionen { display: flex; flex-wrap: wrap; gap: 12px 20px; justify-content: center; align-items: center; margin-top: 18px; }
+.anord { font-size: 14px; color: var(--muted); }
+.anord a { display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; margin-left: 4px; border-radius: 999px; font-weight: 700; text-decoration: none; color: var(--accent); box-shadow: inset 0 0 0 1px var(--pill-line); }
+.anord a:hover { background: var(--pill-bg); }
+.k1 { order: 1; }
+.k2 { order: 2; }
+.k3 { order: 3; }
+.k4 { order: 4; }
+.k5 { order: 5; }
+.k6 { order: 6; }
+.k7 { order: 7; }
+.k8 { order: 8; }
+.spiel:has(#d2:target) .k1 { order: 5; }
+.spiel:has(#d2:target) .k2 { order: 1; }
+.spiel:has(#d2:target) .k3 { order: 7; }
+.spiel:has(#d2:target) .k4 { order: 3; }
+.spiel:has(#d2:target) .k5 { order: 2; }
+.spiel:has(#d2:target) .k6 { order: 8; }
+.spiel:has(#d2:target) .k7 { order: 6; }
+.spiel:has(#d2:target) .k8 { order: 4; }
+.spiel:has(#d3:target) .k1 { order: 8; }
+.spiel:has(#d3:target) .k2 { order: 4; }
+.spiel:has(#d3:target) .k3 { order: 2; }
+.spiel:has(#d3:target) .k4 { order: 6; }
+.spiel:has(#d3:target) .k5 { order: 7; }
+.spiel:has(#d3:target) .k6 { order: 1; }
+.spiel:has(#d3:target) .k7 { order: 3; }
+.spiel:has(#d3:target) .k8 { order: 5; }
+.spiel:not(:has(.ga1:checked)) :is(.ga1, .la1) { display: block; }
+.spiel:has(.ga1:checked):not(:has(.gb1:checked)) :is(.gb1, .lb1) { display: block; }
+.spiel:has(.gb1:checked):not(:has(.ga2:checked)) :is(.ga2, .la2) { display: block; }
+.spiel:has(.ga2:checked):not(:has(.gb2:checked)) :is(.gb2, .lb2) { display: block; }
+.spiel:has(.gb2:checked):not(:has(.ga3:checked)) :is(.ga3, .la3) { display: block; }
+.spiel:has(.ga3:checked):not(:has(.gb3:checked)) :is(.gb3, .lb3) { display: block; }
+.spiel:has(.gb3:checked):not(:has(.ga4:checked)) :is(.ga4, .la4) { display: block; }
+.spiel:has(.ga4:checked):not(:has(.gb4:checked)) :is(.gb4, .lb4) { display: block; }
+.spiel:has(.gb4:checked):not(:has(.ga5:checked)) :is(.ga5, .la5) { display: block; }
+.spiel:has(.ga5:checked):not(:has(.gb5:checked)) :is(.gb5, .lb5) { display: block; }
+.spiel:has(.gb5:checked):not(:has(.ga6:checked)) :is(.ga6, .la6) { display: block; }
+.spiel:has(.ga6:checked):not(:has(.gb6:checked)) :is(.gb6, .lb6) { display: block; }
+.spiel:has(.gb6:checked):not(:has(.ga7:checked)) :is(.ga7, .la7) { display: block; }
+.spiel:has(.ga7:checked):not(:has(.gb7:checked)) :is(.gb7, .lb7) { display: block; }
+.spiel:has(.gb7:checked):not(:has(.ga8:checked)) :is(.ga8, .la8) { display: block; }
+.spiel:has(.ga8:checked):not(:has(.gb8:checked)) :is(.gb8, .lb8) { display: block; }
+.spiel:has(.gb8:checked):not(:has(.ga9:checked)) :is(.ga9, .la9) { display: block; }
+.spiel:has(.ga9:checked):not(:has(.gb9:checked)) :is(.gb9, .lb9) { display: block; }
+.spiel:has(.gb9:checked):not(:has(.ga10:checked)) :is(.ga10, .la10) { display: block; }
+.spiel:has(.ga10:checked):not(:has(.gb10:checked)) :is(.gb10, .lb10) { display: block; }
+.spiel:has(#a1-1:checked) :is(#b1-1, .lb1.c1) { display: none !important; }
+.spiel:has(#a1-2:checked) :is(#b1-2, .lb1.c2) { display: none !important; }
+.spiel:has(#a1-3:checked) :is(#b1-3, .lb1.c3) { display: none !important; }
+.spiel:has(#a1-4:checked) :is(#b1-4, .lb1.c4) { display: none !important; }
+.spiel:has(#a1-5:checked) :is(#b1-5, .lb1.c5) { display: none !important; }
+.spiel:has(#a1-6:checked) :is(#b1-6, .lb1.c6) { display: none !important; }
+.spiel:has(#a1-7:checked) :is(#b1-7, .lb1.c7) { display: none !important; }
+.spiel:has(#a1-8:checked) :is(#b1-8, .lb1.c8) { display: none !important; }
+.spiel:has(#a2-1:checked) :is(#b2-1, .lb2.c1) { display: none !important; }
+.spiel:has(#a2-2:checked) :is(#b2-2, .lb2.c2) { display: none !important; }
+.spiel:has(#a2-3:checked) :is(#b2-3, .lb2.c3) { display: none !important; }
+.spiel:has(#a2-4:checked) :is(#b2-4, .lb2.c4) { display: none !important; }
+.spiel:has(#a2-5:checked) :is(#b2-5, .lb2.c5) { display: none !important; }
+.spiel:has(#a2-6:checked) :is(#b2-6, .lb2.c6) { display: none !important; }
+.spiel:has(#a2-7:checked) :is(#b2-7, .lb2.c7) { display: none !important; }
+.spiel:has(#a2-8:checked) :is(#b2-8, .lb2.c8) { display: none !important; }
+.spiel:has(#a3-1:checked) :is(#b3-1, .lb3.c1) { display: none !important; }
+.spiel:has(#a3-2:checked) :is(#b3-2, .lb3.c2) { display: none !important; }
+.spiel:has(#a3-3:checked) :is(#b3-3, .lb3.c3) { display: none !important; }
+.spiel:has(#a3-4:checked) :is(#b3-4, .lb3.c4) { display: none !important; }
+.spiel:has(#a3-5:checked) :is(#b3-5, .lb3.c5) { display: none !important; }
+.spiel:has(#a3-6:checked) :is(#b3-6, .lb3.c6) { display: none !important; }
+.spiel:has(#a3-7:checked) :is(#b3-7, .lb3.c7) { display: none !important; }
+.spiel:has(#a3-8:checked) :is(#b3-8, .lb3.c8) { display: none !important; }
+.spiel:has(#a4-1:checked) :is(#b4-1, .lb4.c1) { display: none !important; }
+.spiel:has(#a4-2:checked) :is(#b4-2, .lb4.c2) { display: none !important; }
+.spiel:has(#a4-3:checked) :is(#b4-3, .lb4.c3) { display: none !important; }
+.spiel:has(#a4-4:checked) :is(#b4-4, .lb4.c4) { display: none !important; }
+.spiel:has(#a4-5:checked) :is(#b4-5, .lb4.c5) { display: none !important; }
+.spiel:has(#a4-6:checked) :is(#b4-6, .lb4.c6) { display: none !important; }
+.spiel:has(#a4-7:checked) :is(#b4-7, .lb4.c7) { display: none !important; }
+.spiel:has(#a4-8:checked) :is(#b4-8, .lb4.c8) { display: none !important; }
+.spiel:has(#a5-1:checked) :is(#b5-1, .lb5.c1) { display: none !important; }
+.spiel:has(#a5-2:checked) :is(#b5-2, .lb5.c2) { display: none !important; }
+.spiel:has(#a5-3:checked) :is(#b5-3, .lb5.c3) { display: none !important; }
+.spiel:has(#a5-4:checked) :is(#b5-4, .lb5.c4) { display: none !important; }
+.spiel:has(#a5-5:checked) :is(#b5-5, .lb5.c5) { display: none !important; }
+.spiel:has(#a5-6:checked) :is(#b5-6, .lb5.c6) { display: none !important; }
+.spiel:has(#a5-7:checked) :is(#b5-7, .lb5.c7) { display: none !important; }
+.spiel:has(#a5-8:checked) :is(#b5-8, .lb5.c8) { display: none !important; }
+.spiel:has(#a6-1:checked) :is(#b6-1, .lb6.c1) { display: none !important; }
+.spiel:has(#a6-2:checked) :is(#b6-2, .lb6.c2) { display: none !important; }
+.spiel:has(#a6-3:checked) :is(#b6-3, .lb6.c3) { display: none !important; }
+.spiel:has(#a6-4:checked) :is(#b6-4, .lb6.c4) { display: none !important; }
+.spiel:has(#a6-5:checked) :is(#b6-5, .lb6.c5) { display: none !important; }
+.spiel:has(#a6-6:checked) :is(#b6-6, .lb6.c6) { display: none !important; }
+.spiel:has(#a6-7:checked) :is(#b6-7, .lb6.c7) { display: none !important; }
+.spiel:has(#a6-8:checked) :is(#b6-8, .lb6.c8) { display: none !important; }
+.spiel:has(#a7-1:checked) :is(#b7-1, .lb7.c1) { display: none !important; }
+.spiel:has(#a7-2:checked) :is(#b7-2, .lb7.c2) { display: none !important; }
+.spiel:has(#a7-3:checked) :is(#b7-3, .lb7.c3) { display: none !important; }
+.spiel:has(#a7-4:checked) :is(#b7-4, .lb7.c4) { display: none !important; }
+.spiel:has(#a7-5:checked) :is(#b7-5, .lb7.c5) { display: none !important; }
+.spiel:has(#a7-6:checked) :is(#b7-6, .lb7.c6) { display: none !important; }
+.spiel:has(#a7-7:checked) :is(#b7-7, .lb7.c7) { display: none !important; }
+.spiel:has(#a7-8:checked) :is(#b7-8, .lb7.c8) { display: none !important; }
+.spiel:has(#a8-1:checked) :is(#b8-1, .lb8.c1) { display: none !important; }
+.spiel:has(#a8-2:checked) :is(#b8-2, .lb8.c2) { display: none !important; }
+.spiel:has(#a8-3:checked) :is(#b8-3, .lb8.c3) { display: none !important; }
+.spiel:has(#a8-4:checked) :is(#b8-4, .lb8.c4) { display: none !important; }
+.spiel:has(#a8-5:checked) :is(#b8-5, .lb8.c5) { display: none !important; }
+.spiel:has(#a8-6:checked) :is(#b8-6, .lb8.c6) { display: none !important; }
+.spiel:has(#a8-7:checked) :is(#b8-7, .lb8.c7) { display: none !important; }
+.spiel:has(#a8-8:checked) :is(#b8-8, .lb8.c8) { display: none !important; }
+.spiel:has(#a9-1:checked) :is(#b9-1, .lb9.c1) { display: none !important; }
+.spiel:has(#a9-2:checked) :is(#b9-2, .lb9.c2) { display: none !important; }
+.spiel:has(#a9-3:checked) :is(#b9-3, .lb9.c3) { display: none !important; }
+.spiel:has(#a9-4:checked) :is(#b9-4, .lb9.c4) { display: none !important; }
+.spiel:has(#a9-5:checked) :is(#b9-5, .lb9.c5) { display: none !important; }
+.spiel:has(#a9-6:checked) :is(#b9-6, .lb9.c6) { display: none !important; }
+.spiel:has(#a9-7:checked) :is(#b9-7, .lb9.c7) { display: none !important; }
+.spiel:has(#a9-8:checked) :is(#b9-8, .lb9.c8) { display: none !important; }
+.spiel:has(#a10-1:checked) :is(#b10-1, .lb10.c1) { display: none !important; }
+.spiel:has(#a10-2:checked) :is(#b10-2, .lb10.c2) { display: none !important; }
+.spiel:has(#a10-3:checked) :is(#b10-3, .lb10.c3) { display: none !important; }
+.spiel:has(#a10-4:checked) :is(#b10-4, .lb10.c4) { display: none !important; }
+.spiel:has(#a10-5:checked) :is(#b10-5, .lb10.c5) { display: none !important; }
+.spiel:has(#a10-6:checked) :is(#b10-6, .lb10.c6) { display: none !important; }
+.spiel:has(#a10-7:checked) :is(#b10-7, .lb10.c7) { display: none !important; }
+.spiel:has(#a10-8:checked) :is(#b10-8, .lb10.c8) { display: none !important; }
+.spiel:has(#a1-1:checked):not(:has(.ga2:checked)) .k1 .vorn,
+.spiel:has(#b1-1:checked):not(:has(.ga2:checked)) .k1 .vorn,
+.spiel:has(#a2-1:checked):not(:has(.ga3:checked)) .k1 .vorn,
+.spiel:has(#b2-1:checked):not(:has(.ga3:checked)) .k1 .vorn,
+.spiel:has(#a3-1:checked):not(:has(.ga4:checked)) .k1 .vorn,
+.spiel:has(#b3-1:checked):not(:has(.ga4:checked)) .k1 .vorn,
+.spiel:has(#a4-1:checked):not(:has(.ga5:checked)) .k1 .vorn,
+.spiel:has(#b4-1:checked):not(:has(.ga5:checked)) .k1 .vorn,
+.spiel:has(#a5-1:checked):not(:has(.ga6:checked)) .k1 .vorn,
+.spiel:has(#b5-1:checked):not(:has(.ga6:checked)) .k1 .vorn,
+.spiel:has(#a6-1:checked):not(:has(.ga7:checked)) .k1 .vorn,
+.spiel:has(#b6-1:checked):not(:has(.ga7:checked)) .k1 .vorn,
+.spiel:has(#a7-1:checked):not(:has(.ga8:checked)) .k1 .vorn,
+.spiel:has(#b7-1:checked):not(:has(.ga8:checked)) .k1 .vorn,
+.spiel:has(#a8-1:checked):not(:has(.ga9:checked)) .k1 .vorn,
+.spiel:has(#b8-1:checked):not(:has(.ga9:checked)) .k1 .vorn,
+.spiel:has(#a9-1:checked):not(:has(.ga10:checked)) .k1 .vorn,
+.spiel:has(#b9-1:checked):not(:has(.ga10:checked)) .k1 .vorn,
+.spiel:has(#a10-1:checked) .k1 .vorn,
+.spiel:has(#b10-1:checked) .k1 .vorn { opacity: 1; }
+.spiel:has(#a1-1:checked ~ #b1-6:checked, #a1-6:checked ~ #b1-1:checked, #a2-1:checked ~ #b2-6:checked, #a2-6:checked ~ #b2-1:checked, #a3-1:checked ~ #b3-6:checked, #a3-6:checked ~ #b3-1:checked, #a4-1:checked ~ #b4-6:checked, #a4-6:checked ~ #b4-1:checked, #a5-1:checked ~ #b5-6:checked, #a5-6:checked ~ #b5-1:checked, #a6-1:checked ~ #b6-6:checked, #a6-6:checked ~ #b6-1:checked, #a7-1:checked ~ #b7-6:checked, #a7-6:checked ~ #b7-1:checked, #a8-1:checked ~ #b8-6:checked, #a8-6:checked ~ #b8-1:checked, #a9-1:checked ~ #b9-6:checked, #a9-6:checked ~ #b9-1:checked, #a10-1:checked ~ #b10-6:checked, #a10-6:checked ~ #b10-1:checked) .k1 .vorn { opacity: 1 !important; box-shadow: inset 0 0 0 2px var(--rule), 0 0 18px var(--glow); }
+.spiel:has(#a1-1:checked ~ #b1-6:checked, #a1-6:checked ~ #b1-1:checked, #a2-1:checked ~ #b2-6:checked, #a2-6:checked ~ #b2-1:checked, #a3-1:checked ~ #b3-6:checked, #a3-6:checked ~ #b3-1:checked, #a4-1:checked ~ #b4-6:checked, #a4-6:checked ~ #b4-1:checked, #a5-1:checked ~ #b5-6:checked, #a5-6:checked ~ #b5-1:checked, #a6-1:checked ~ #b6-6:checked, #a6-6:checked ~ #b6-1:checked, #a7-1:checked ~ #b7-6:checked, #a7-6:checked ~ #b7-1:checked, #a8-1:checked ~ #b8-6:checked, #a8-6:checked ~ #b8-1:checked, #a9-1:checked ~ #b9-6:checked, #a9-6:checked ~ #b9-1:checked, #a10-1:checked ~ #b10-6:checked, #a10-6:checked ~ #b10-1:checked) .k1 { pointer-events: none; }
+.spiel:has(#a1-1:checked ~ #b1-6:checked, #a1-6:checked ~ #b1-1:checked, #a2-1:checked ~ #b2-6:checked, #a2-6:checked ~ #b2-1:checked, #a3-1:checked ~ #b3-6:checked, #a3-6:checked ~ #b3-1:checked, #a4-1:checked ~ #b4-6:checked, #a4-6:checked ~ #b4-1:checked, #a5-1:checked ~ #b5-6:checked, #a5-6:checked ~ #b5-1:checked, #a6-1:checked ~ #b6-6:checked, #a6-6:checked ~ #b6-1:checked, #a7-1:checked ~ #b7-6:checked, #a7-6:checked ~ #b7-1:checked, #a8-1:checked ~ #b8-6:checked, #a8-6:checked ~ #b8-1:checked, #a9-1:checked ~ #b9-6:checked, #a9-6:checked ~ #b9-1:checked, #a10-1:checked ~ #b10-6:checked, #a10-6:checked ~ #b10-1:checked) .i.c1 { display: none !important; }
+.spiel:has(.c1:focus-visible) .k1 .rueck { outline: 2px solid var(--focus); outline-offset: 3px; }
+.spiel:has(#a1-2:checked):not(:has(.ga2:checked)) .k2 .vorn,
+.spiel:has(#b1-2:checked):not(:has(.ga2:checked)) .k2 .vorn,
+.spiel:has(#a2-2:checked):not(:has(.ga3:checked)) .k2 .vorn,
+.spiel:has(#b2-2:checked):not(:has(.ga3:checked)) .k2 .vorn,
+.spiel:has(#a3-2:checked):not(:has(.ga4:checked)) .k2 .vorn,
+.spiel:has(#b3-2:checked):not(:has(.ga4:checked)) .k2 .vorn,
+.spiel:has(#a4-2:checked):not(:has(.ga5:checked)) .k2 .vorn,
+.spiel:has(#b4-2:checked):not(:has(.ga5:checked)) .k2 .vorn,
+.spiel:has(#a5-2:checked):not(:has(.ga6:checked)) .k2 .vorn,
+.spiel:has(#b5-2:checked):not(:has(.ga6:checked)) .k2 .vorn,
+.spiel:has(#a6-2:checked):not(:has(.ga7:checked)) .k2 .vorn,
+.spiel:has(#b6-2:checked):not(:has(.ga7:checked)) .k2 .vorn,
+.spiel:has(#a7-2:checked):not(:has(.ga8:checked)) .k2 .vorn,
+.spiel:has(#b7-2:checked):not(:has(.ga8:checked)) .k2 .vorn,
+.spiel:has(#a8-2:checked):not(:has(.ga9:checked)) .k2 .vorn,
+.spiel:has(#b8-2:checked):not(:has(.ga9:checked)) .k2 .vorn,
+.spiel:has(#a9-2:checked):not(:has(.ga10:checked)) .k2 .vorn,
+.spiel:has(#b9-2:checked):not(:has(.ga10:checked)) .k2 .vorn,
+.spiel:has(#a10-2:checked) .k2 .vorn,
+.spiel:has(#b10-2:checked) .k2 .vorn { opacity: 1; }
+.spiel:has(#a1-2:checked ~ #b1-8:checked, #a1-8:checked ~ #b1-2:checked, #a2-2:checked ~ #b2-8:checked, #a2-8:checked ~ #b2-2:checked, #a3-2:checked ~ #b3-8:checked, #a3-8:checked ~ #b3-2:checked, #a4-2:checked ~ #b4-8:checked, #a4-8:checked ~ #b4-2:checked, #a5-2:checked ~ #b5-8:checked, #a5-8:checked ~ #b5-2:checked, #a6-2:checked ~ #b6-8:checked, #a6-8:checked ~ #b6-2:checked, #a7-2:checked ~ #b7-8:checked, #a7-8:checked ~ #b7-2:checked, #a8-2:checked ~ #b8-8:checked, #a8-8:checked ~ #b8-2:checked, #a9-2:checked ~ #b9-8:checked, #a9-8:checked ~ #b9-2:checked, #a10-2:checked ~ #b10-8:checked, #a10-8:checked ~ #b10-2:checked) .k2 .vorn { opacity: 1 !important; box-shadow: inset 0 0 0 2px var(--rule), 0 0 18px var(--glow); }
+.spiel:has(#a1-2:checked ~ #b1-8:checked, #a1-8:checked ~ #b1-2:checked, #a2-2:checked ~ #b2-8:checked, #a2-8:checked ~ #b2-2:checked, #a3-2:checked ~ #b3-8:checked, #a3-8:checked ~ #b3-2:checked, #a4-2:checked ~ #b4-8:checked, #a4-8:checked ~ #b4-2:checked, #a5-2:checked ~ #b5-8:checked, #a5-8:checked ~ #b5-2:checked, #a6-2:checked ~ #b6-8:checked, #a6-8:checked ~ #b6-2:checked, #a7-2:checked ~ #b7-8:checked, #a7-8:checked ~ #b7-2:checked, #a8-2:checked ~ #b8-8:checked, #a8-8:checked ~ #b8-2:checked, #a9-2:checked ~ #b9-8:checked, #a9-8:checked ~ #b9-2:checked, #a10-2:checked ~ #b10-8:checked, #a10-8:checked ~ #b10-2:checked) .k2 { pointer-events: none; }
+.spiel:has(#a1-2:checked ~ #b1-8:checked, #a1-8:checked ~ #b1-2:checked, #a2-2:checked ~ #b2-8:checked, #a2-8:checked ~ #b2-2:checked, #a3-2:checked ~ #b3-8:checked, #a3-8:checked ~ #b3-2:checked, #a4-2:checked ~ #b4-8:checked, #a4-8:checked ~ #b4-2:checked, #a5-2:checked ~ #b5-8:checked, #a5-8:checked ~ #b5-2:checked, #a6-2:checked ~ #b6-8:checked, #a6-8:checked ~ #b6-2:checked, #a7-2:checked ~ #b7-8:checked, #a7-8:checked ~ #b7-2:checked, #a8-2:checked ~ #b8-8:checked, #a8-8:checked ~ #b8-2:checked, #a9-2:checked ~ #b9-8:checked, #a9-8:checked ~ #b9-2:checked, #a10-2:checked ~ #b10-8:checked, #a10-8:checked ~ #b10-2:checked) .i.c2 { display: none !important; }
+.spiel:has(.c2:focus-visible) .k2 .rueck { outline: 2px solid var(--focus); outline-offset: 3px; }
+.spiel:has(#a1-3:checked):not(:has(.ga2:checked)) .k3 .vorn,
+.spiel:has(#b1-3:checked):not(:has(.ga2:checked)) .k3 .vorn,
+.spiel:has(#a2-3:checked):not(:has(.ga3:checked)) .k3 .vorn,
+.spiel:has(#b2-3:checked):not(:has(.ga3:checked)) .k3 .vorn,
+.spiel:has(#a3-3:checked):not(:has(.ga4:checked)) .k3 .vorn,
+.spiel:has(#b3-3:checked):not(:has(.ga4:checked)) .k3 .vorn,
+.spiel:has(#a4-3:checked):not(:has(.ga5:checked)) .k3 .vorn,
+.spiel:has(#b4-3:checked):not(:has(.ga5:checked)) .k3 .vorn,
+.spiel:has(#a5-3:checked):not(:has(.ga6:checked)) .k3 .vorn,
+.spiel:has(#b5-3:checked):not(:has(.ga6:checked)) .k3 .vorn,
+.spiel:has(#a6-3:checked):not(:has(.ga7:checked)) .k3 .vorn,
+.spiel:has(#b6-3:checked):not(:has(.ga7:checked)) .k3 .vorn,
+.spiel:has(#a7-3:checked):not(:has(.ga8:checked)) .k3 .vorn,
+.spiel:has(#b7-3:checked):not(:has(.ga8:checked)) .k3 .vorn,
+.spiel:has(#a8-3:checked):not(:has(.ga9:checked)) .k3 .vorn,
+.spiel:has(#b8-3:checked):not(:has(.ga9:checked)) .k3 .vorn,
+.spiel:has(#a9-3:checked):not(:has(.ga10:checked)) .k3 .vorn,
+.spiel:has(#b9-3:checked):not(:has(.ga10:checked)) .k3 .vorn,
+.spiel:has(#a10-3:checked) .k3 .vorn,
+.spiel:has(#b10-3:checked) .k3 .vorn { opacity: 1; }
+.spiel:has(#a1-3:checked ~ #b1-5:checked, #a1-5:checked ~ #b1-3:checked, #a2-3:checked ~ #b2-5:checked, #a2-5:checked ~ #b2-3:checked, #a3-3:checked ~ #b3-5:checked, #a3-5:checked ~ #b3-3:checked, #a4-3:checked ~ #b4-5:checked, #a4-5:checked ~ #b4-3:checked, #a5-3:checked ~ #b5-5:checked, #a5-5:checked ~ #b5-3:checked, #a6-3:checked ~ #b6-5:checked, #a6-5:checked ~ #b6-3:checked, #a7-3:checked ~ #b7-5:checked, #a7-5:checked ~ #b7-3:checked, #a8-3:checked ~ #b8-5:checked, #a8-5:checked ~ #b8-3:checked, #a9-3:checked ~ #b9-5:checked, #a9-5:checked ~ #b9-3:checked, #a10-3:checked ~ #b10-5:checked, #a10-5:checked ~ #b10-3:checked) .k3 .vorn { opacity: 1 !important; box-shadow: inset 0 0 0 2px var(--rule), 0 0 18px var(--glow); }
+.spiel:has(#a1-3:checked ~ #b1-5:checked, #a1-5:checked ~ #b1-3:checked, #a2-3:checked ~ #b2-5:checked, #a2-5:checked ~ #b2-3:checked, #a3-3:checked ~ #b3-5:checked, #a3-5:checked ~ #b3-3:checked, #a4-3:checked ~ #b4-5:checked, #a4-5:checked ~ #b4-3:checked, #a5-3:checked ~ #b5-5:checked, #a5-5:checked ~ #b5-3:checked, #a6-3:checked ~ #b6-5:checked, #a6-5:checked ~ #b6-3:checked, #a7-3:checked ~ #b7-5:checked, #a7-5:checked ~ #b7-3:checked, #a8-3:checked ~ #b8-5:checked, #a8-5:checked ~ #b8-3:checked, #a9-3:checked ~ #b9-5:checked, #a9-5:checked ~ #b9-3:checked, #a10-3:checked ~ #b10-5:checked, #a10-5:checked ~ #b10-3:checked) .k3 { pointer-events: none; }
+.spiel:has(#a1-3:checked ~ #b1-5:checked, #a1-5:checked ~ #b1-3:checked, #a2-3:checked ~ #b2-5:checked, #a2-5:checked ~ #b2-3:checked, #a3-3:checked ~ #b3-5:checked, #a3-5:checked ~ #b3-3:checked, #a4-3:checked ~ #b4-5:checked, #a4-5:checked ~ #b4-3:checked, #a5-3:checked ~ #b5-5:checked, #a5-5:checked ~ #b5-3:checked, #a6-3:checked ~ #b6-5:checked, #a6-5:checked ~ #b6-3:checked, #a7-3:checked ~ #b7-5:checked, #a7-5:checked ~ #b7-3:checked, #a8-3:checked ~ #b8-5:checked, #a8-5:checked ~ #b8-3:checked, #a9-3:checked ~ #b9-5:checked, #a9-5:checked ~ #b9-3:checked, #a10-3:checked ~ #b10-5:checked, #a10-5:checked ~ #b10-3:checked) .i.c3 { display: none !important; }
+.spiel:has(.c3:focus-visible) .k3 .rueck { outline: 2px solid var(--focus); outline-offset: 3px; }
+.spiel:has(#a1-4:checked):not(:has(.ga2:checked)) .k4 .vorn,
+.spiel:has(#b1-4:checked):not(:has(.ga2:checked)) .k4 .vorn,
+.spiel:has(#a2-4:checked):not(:has(.ga3:checked)) .k4 .vorn,
+.spiel:has(#b2-4:checked):not(:has(.ga3:checked)) .k4 .vorn,
+.spiel:has(#a3-4:checked):not(:has(.ga4:checked)) .k4 .vorn,
+.spiel:has(#b3-4:checked):not(:has(.ga4:checked)) .k4 .vorn,
+.spiel:has(#a4-4:checked):not(:has(.ga5:checked)) .k4 .vorn,
+.spiel:has(#b4-4:checked):not(:has(.ga5:checked)) .k4 .vorn,
+.spiel:has(#a5-4:checked):not(:has(.ga6:checked)) .k4 .vorn,
+.spiel:has(#b5-4:checked):not(:has(.ga6:checked)) .k4 .vorn,
+.spiel:has(#a6-4:checked):not(:has(.ga7:checked)) .k4 .vorn,
+.spiel:has(#b6-4:checked):not(:has(.ga7:checked)) .k4 .vorn,
+.spiel:has(#a7-4:checked):not(:has(.ga8:checked)) .k4 .vorn,
+.spiel:has(#b7-4:checked):not(:has(.ga8:checked)) .k4 .vorn,
+.spiel:has(#a8-4:checked):not(:has(.ga9:checked)) .k4 .vorn,
+.spiel:has(#b8-4:checked):not(:has(.ga9:checked)) .k4 .vorn,
+.spiel:has(#a9-4:checked):not(:has(.ga10:checked)) .k4 .vorn,
+.spiel:has(#b9-4:checked):not(:has(.ga10:checked)) .k4 .vorn,
+.spiel:has(#a10-4:checked) .k4 .vorn,
+.spiel:has(#b10-4:checked) .k4 .vorn { opacity: 1; }
+.spiel:has(#a1-4:checked ~ #b1-7:checked, #a1-7:checked ~ #b1-4:checked, #a2-4:checked ~ #b2-7:checked, #a2-7:checked ~ #b2-4:checked, #a3-4:checked ~ #b3-7:checked, #a3-7:checked ~ #b3-4:checked, #a4-4:checked ~ #b4-7:checked, #a4-7:checked ~ #b4-4:checked, #a5-4:checked ~ #b5-7:checked, #a5-7:checked ~ #b5-4:checked, #a6-4:checked ~ #b6-7:checked, #a6-7:checked ~ #b6-4:checked, #a7-4:checked ~ #b7-7:checked, #a7-7:checked ~ #b7-4:checked, #a8-4:checked ~ #b8-7:checked, #a8-7:checked ~ #b8-4:checked, #a9-4:checked ~ #b9-7:checked, #a9-7:checked ~ #b9-4:checked, #a10-4:checked ~ #b10-7:checked, #a10-7:checked ~ #b10-4:checked) .k4 .vorn { opacity: 1 !important; box-shadow: inset 0 0 0 2px var(--rule), 0 0 18px var(--glow); }
+.spiel:has(#a1-4:checked ~ #b1-7:checked, #a1-7:checked ~ #b1-4:checked, #a2-4:checked ~ #b2-7:checked, #a2-7:checked ~ #b2-4:checked, #a3-4:checked ~ #b3-7:checked, #a3-7:checked ~ #b3-4:checked, #a4-4:checked ~ #b4-7:checked, #a4-7:checked ~ #b4-4:checked, #a5-4:checked ~ #b5-7:checked, #a5-7:checked ~ #b5-4:checked, #a6-4:checked ~ #b6-7:checked, #a6-7:checked ~ #b6-4:checked, #a7-4:checked ~ #b7-7:checked, #a7-7:checked ~ #b7-4:checked, #a8-4:checked ~ #b8-7:checked, #a8-7:checked ~ #b8-4:checked, #a9-4:checked ~ #b9-7:checked, #a9-7:checked ~ #b9-4:checked, #a10-4:checked ~ #b10-7:checked, #a10-7:checked ~ #b10-4:checked) .k4 { pointer-events: none; }
+.spiel:has(#a1-4:checked ~ #b1-7:checked, #a1-7:checked ~ #b1-4:checked, #a2-4:checked ~ #b2-7:checked, #a2-7:checked ~ #b2-4:checked, #a3-4:checked ~ #b3-7:checked, #a3-7:checked ~ #b3-4:checked, #a4-4:checked ~ #b4-7:checked, #a4-7:checked ~ #b4-4:checked, #a5-4:checked ~ #b5-7:checked, #a5-7:checked ~ #b5-4:checked, #a6-4:checked ~ #b6-7:checked, #a6-7:checked ~ #b6-4:checked, #a7-4:checked ~ #b7-7:checked, #a7-7:checked ~ #b7-4:checked, #a8-4:checked ~ #b8-7:checked, #a8-7:checked ~ #b8-4:checked, #a9-4:checked ~ #b9-7:checked, #a9-7:checked ~ #b9-4:checked, #a10-4:checked ~ #b10-7:checked, #a10-7:checked ~ #b10-4:checked) .i.c4 { display: none !important; }
+.spiel:has(.c4:focus-visible) .k4 .rueck { outline: 2px solid var(--focus); outline-offset: 3px; }
+.spiel:has(#a1-5:checked):not(:has(.ga2:checked)) .k5 .vorn,
+.spiel:has(#b1-5:checked):not(:has(.ga2:checked)) .k5 .vorn,
+.spiel:has(#a2-5:checked):not(:has(.ga3:checked)) .k5 .vorn,
+.spiel:has(#b2-5:checked):not(:has(.ga3:checked)) .k5 .vorn,
+.spiel:has(#a3-5:checked):not(:has(.ga4:checked)) .k5 .vorn,
+.spiel:has(#b3-5:checked):not(:has(.ga4:checked)) .k5 .vorn,
+.spiel:has(#a4-5:checked):not(:has(.ga5:checked)) .k5 .vorn,
+.spiel:has(#b4-5:checked):not(:has(.ga5:checked)) .k5 .vorn,
+.spiel:has(#a5-5:checked):not(:has(.ga6:checked)) .k5 .vorn,
+.spiel:has(#b5-5:checked):not(:has(.ga6:checked)) .k5 .vorn,
+.spiel:has(#a6-5:checked):not(:has(.ga7:checked)) .k5 .vorn,
+.spiel:has(#b6-5:checked):not(:has(.ga7:checked)) .k5 .vorn,
+.spiel:has(#a7-5:checked):not(:has(.ga8:checked)) .k5 .vorn,
+.spiel:has(#b7-5:checked):not(:has(.ga8:checked)) .k5 .vorn,
+.spiel:has(#a8-5:checked):not(:has(.ga9:checked)) .k5 .vorn,
+.spiel:has(#b8-5:checked):not(:has(.ga9:checked)) .k5 .vorn,
+.spiel:has(#a9-5:checked):not(:has(.ga10:checked)) .k5 .vorn,
+.spiel:has(#b9-5:checked):not(:has(.ga10:checked)) .k5 .vorn,
+.spiel:has(#a10-5:checked) .k5 .vorn,
+.spiel:has(#b10-5:checked) .k5 .vorn { opacity: 1; }
+.spiel:has(#a1-3:checked ~ #b1-5:checked, #a1-5:checked ~ #b1-3:checked, #a2-3:checked ~ #b2-5:checked, #a2-5:checked ~ #b2-3:checked, #a3-3:checked ~ #b3-5:checked, #a3-5:checked ~ #b3-3:checked, #a4-3:checked ~ #b4-5:checked, #a4-5:checked ~ #b4-3:checked, #a5-3:checked ~ #b5-5:checked, #a5-5:checked ~ #b5-3:checked, #a6-3:checked ~ #b6-5:checked, #a6-5:checked ~ #b6-3:checked, #a7-3:checked ~ #b7-5:checked, #a7-5:checked ~ #b7-3:checked, #a8-3:checked ~ #b8-5:checked, #a8-5:checked ~ #b8-3:checked, #a9-3:checked ~ #b9-5:checked, #a9-5:checked ~ #b9-3:checked, #a10-3:checked ~ #b10-5:checked, #a10-5:checked ~ #b10-3:checked) .k5 .vorn { opacity: 1 !important; box-shadow: inset 0 0 0 2px var(--rule), 0 0 18px var(--glow); }
+.spiel:has(#a1-3:checked ~ #b1-5:checked, #a1-5:checked ~ #b1-3:checked, #a2-3:checked ~ #b2-5:checked, #a2-5:checked ~ #b2-3:checked, #a3-3:checked ~ #b3-5:checked, #a3-5:checked ~ #b3-3:checked, #a4-3:checked ~ #b4-5:checked, #a4-5:checked ~ #b4-3:checked, #a5-3:checked ~ #b5-5:checked, #a5-5:checked ~ #b5-3:checked, #a6-3:checked ~ #b6-5:checked, #a6-5:checked ~ #b6-3:checked, #a7-3:checked ~ #b7-5:checked, #a7-5:checked ~ #b7-3:checked, #a8-3:checked ~ #b8-5:checked, #a8-5:checked ~ #b8-3:checked, #a9-3:checked ~ #b9-5:checked, #a9-5:checked ~ #b9-3:checked, #a10-3:checked ~ #b10-5:checked, #a10-5:checked ~ #b10-3:checked) .k5 { pointer-events: none; }
+.spiel:has(#a1-3:checked ~ #b1-5:checked, #a1-5:checked ~ #b1-3:checked, #a2-3:checked ~ #b2-5:checked, #a2-5:checked ~ #b2-3:checked, #a3-3:checked ~ #b3-5:checked, #a3-5:checked ~ #b3-3:checked, #a4-3:checked ~ #b4-5:checked, #a4-5:checked ~ #b4-3:checked, #a5-3:checked ~ #b5-5:checked, #a5-5:checked ~ #b5-3:checked, #a6-3:checked ~ #b6-5:checked, #a6-5:checked ~ #b6-3:checked, #a7-3:checked ~ #b7-5:checked, #a7-5:checked ~ #b7-3:checked, #a8-3:checked ~ #b8-5:checked, #a8-5:checked ~ #b8-3:checked, #a9-3:checked ~ #b9-5:checked, #a9-5:checked ~ #b9-3:checked, #a10-3:checked ~ #b10-5:checked, #a10-5:checked ~ #b10-3:checked) .i.c5 { display: none !important; }
+.spiel:has(.c5:focus-visible) .k5 .rueck { outline: 2px solid var(--focus); outline-offset: 3px; }
+.spiel:has(#a1-6:checked):not(:has(.ga2:checked)) .k6 .vorn,
+.spiel:has(#b1-6:checked):not(:has(.ga2:checked)) .k6 .vorn,
+.spiel:has(#a2-6:checked):not(:has(.ga3:checked)) .k6 .vorn,
+.spiel:has(#b2-6:checked):not(:has(.ga3:checked)) .k6 .vorn,
+.spiel:has(#a3-6:checked):not(:has(.ga4:checked)) .k6 .vorn,
+.spiel:has(#b3-6:checked):not(:has(.ga4:checked)) .k6 .vorn,
+.spiel:has(#a4-6:checked):not(:has(.ga5:checked)) .k6 .vorn,
+.spiel:has(#b4-6:checked):not(:has(.ga5:checked)) .k6 .vorn,
+.spiel:has(#a5-6:checked):not(:has(.ga6:checked)) .k6 .vorn,
+.spiel:has(#b5-6:checked):not(:has(.ga6:checked)) .k6 .vorn,
+.spiel:has(#a6-6:checked):not(:has(.ga7:checked)) .k6 .vorn,
+.spiel:has(#b6-6:checked):not(:has(.ga7:checked)) .k6 .vorn,
+.spiel:has(#a7-6:checked):not(:has(.ga8:checked)) .k6 .vorn,
+.spiel:has(#b7-6:checked):not(:has(.ga8:checked)) .k6 .vorn,
+.spiel:has(#a8-6:checked):not(:has(.ga9:checked)) .k6 .vorn,
+.spiel:has(#b8-6:checked):not(:has(.ga9:checked)) .k6 .vorn,
+.spiel:has(#a9-6:checked):not(:has(.ga10:checked)) .k6 .vorn,
+.spiel:has(#b9-6:checked):not(:has(.ga10:checked)) .k6 .vorn,
+.spiel:has(#a10-6:checked) .k6 .vorn,
+.spiel:has(#b10-6:checked) .k6 .vorn { opacity: 1; }
+.spiel:has(#a1-1:checked ~ #b1-6:checked, #a1-6:checked ~ #b1-1:checked, #a2-1:checked ~ #b2-6:checked, #a2-6:checked ~ #b2-1:checked, #a3-1:checked ~ #b3-6:checked, #a3-6:checked ~ #b3-1:checked, #a4-1:checked ~ #b4-6:checked, #a4-6:checked ~ #b4-1:checked, #a5-1:checked ~ #b5-6:checked, #a5-6:checked ~ #b5-1:checked, #a6-1:checked ~ #b6-6:checked, #a6-6:checked ~ #b6-1:checked, #a7-1:checked ~ #b7-6:checked, #a7-6:checked ~ #b7-1:checked, #a8-1:checked ~ #b8-6:checked, #a8-6:checked ~ #b8-1:checked, #a9-1:checked ~ #b9-6:checked, #a9-6:checked ~ #b9-1:checked, #a10-1:checked ~ #b10-6:checked, #a10-6:checked ~ #b10-1:checked) .k6 .vorn { opacity: 1 !important; box-shadow: inset 0 0 0 2px var(--rule), 0 0 18px var(--glow); }
+.spiel:has(#a1-1:checked ~ #b1-6:checked, #a1-6:checked ~ #b1-1:checked, #a2-1:checked ~ #b2-6:checked, #a2-6:checked ~ #b2-1:checked, #a3-1:checked ~ #b3-6:checked, #a3-6:checked ~ #b3-1:checked, #a4-1:checked ~ #b4-6:checked, #a4-6:checked ~ #b4-1:checked, #a5-1:checked ~ #b5-6:checked, #a5-6:checked ~ #b5-1:checked, #a6-1:checked ~ #b6-6:checked, #a6-6:checked ~ #b6-1:checked, #a7-1:checked ~ #b7-6:checked, #a7-6:checked ~ #b7-1:checked, #a8-1:checked ~ #b8-6:checked, #a8-6:checked ~ #b8-1:checked, #a9-1:checked ~ #b9-6:checked, #a9-6:checked ~ #b9-1:checked, #a10-1:checked ~ #b10-6:checked, #a10-6:checked ~ #b10-1:checked) .k6 { pointer-events: none; }
+.spiel:has(#a1-1:checked ~ #b1-6:checked, #a1-6:checked ~ #b1-1:checked, #a2-1:checked ~ #b2-6:checked, #a2-6:checked ~ #b2-1:checked, #a3-1:checked ~ #b3-6:checked, #a3-6:checked ~ #b3-1:checked, #a4-1:checked ~ #b4-6:checked, #a4-6:checked ~ #b4-1:checked, #a5-1:checked ~ #b5-6:checked, #a5-6:checked ~ #b5-1:checked, #a6-1:checked ~ #b6-6:checked, #a6-6:checked ~ #b6-1:checked, #a7-1:checked ~ #b7-6:checked, #a7-6:checked ~ #b7-1:checked, #a8-1:checked ~ #b8-6:checked, #a8-6:checked ~ #b8-1:checked, #a9-1:checked ~ #b9-6:checked, #a9-6:checked ~ #b9-1:checked, #a10-1:checked ~ #b10-6:checked, #a10-6:checked ~ #b10-1:checked) .i.c6 { display: none !important; }
+.spiel:has(.c6:focus-visible) .k6 .rueck { outline: 2px solid var(--focus); outline-offset: 3px; }
+.spiel:has(#a1-7:checked):not(:has(.ga2:checked)) .k7 .vorn,
+.spiel:has(#b1-7:checked):not(:has(.ga2:checked)) .k7 .vorn,
+.spiel:has(#a2-7:checked):not(:has(.ga3:checked)) .k7 .vorn,
+.spiel:has(#b2-7:checked):not(:has(.ga3:checked)) .k7 .vorn,
+.spiel:has(#a3-7:checked):not(:has(.ga4:checked)) .k7 .vorn,
+.spiel:has(#b3-7:checked):not(:has(.ga4:checked)) .k7 .vorn,
+.spiel:has(#a4-7:checked):not(:has(.ga5:checked)) .k7 .vorn,
+.spiel:has(#b4-7:checked):not(:has(.ga5:checked)) .k7 .vorn,
+.spiel:has(#a5-7:checked):not(:has(.ga6:checked)) .k7 .vorn,
+.spiel:has(#b5-7:checked):not(:has(.ga6:checked)) .k7 .vorn,
+.spiel:has(#a6-7:checked):not(:has(.ga7:checked)) .k7 .vorn,
+.spiel:has(#b6-7:checked):not(:has(.ga7:checked)) .k7 .vorn,
+.spiel:has(#a7-7:checked):not(:has(.ga8:checked)) .k7 .vorn,
+.spiel:has(#b7-7:checked):not(:has(.ga8:checked)) .k7 .vorn,
+.spiel:has(#a8-7:checked):not(:has(.ga9:checked)) .k7 .vorn,
+.spiel:has(#b8-7:checked):not(:has(.ga9:checked)) .k7 .vorn,
+.spiel:has(#a9-7:checked):not(:has(.ga10:checked)) .k7 .vorn,
+.spiel:has(#b9-7:checked):not(:has(.ga10:checked)) .k7 .vorn,
+.spiel:has(#a10-7:checked) .k7 .vorn,
+.spiel:has(#b10-7:checked) .k7 .vorn { opacity: 1; }
+.spiel:has(#a1-4:checked ~ #b1-7:checked, #a1-7:checked ~ #b1-4:checked, #a2-4:checked ~ #b2-7:checked, #a2-7:checked ~ #b2-4:checked, #a3-4:checked ~ #b3-7:checked, #a3-7:checked ~ #b3-4:checked, #a4-4:checked ~ #b4-7:checked, #a4-7:checked ~ #b4-4:checked, #a5-4:checked ~ #b5-7:checked, #a5-7:checked ~ #b5-4:checked, #a6-4:checked ~ #b6-7:checked, #a6-7:checked ~ #b6-4:checked, #a7-4:checked ~ #b7-7:checked, #a7-7:checked ~ #b7-4:checked, #a8-4:checked ~ #b8-7:checked, #a8-7:checked ~ #b8-4:checked, #a9-4:checked ~ #b9-7:checked, #a9-7:checked ~ #b9-4:checked, #a10-4:checked ~ #b10-7:checked, #a10-7:checked ~ #b10-4:checked) .k7 .vorn { opacity: 1 !important; box-shadow: inset 0 0 0 2px var(--rule), 0 0 18px var(--glow); }
+.spiel:has(#a1-4:checked ~ #b1-7:checked, #a1-7:checked ~ #b1-4:checked, #a2-4:checked ~ #b2-7:checked, #a2-7:checked ~ #b2-4:checked, #a3-4:checked ~ #b3-7:checked, #a3-7:checked ~ #b3-4:checked, #a4-4:checked ~ #b4-7:checked, #a4-7:checked ~ #b4-4:checked, #a5-4:checked ~ #b5-7:checked, #a5-7:checked ~ #b5-4:checked, #a6-4:checked ~ #b6-7:checked, #a6-7:checked ~ #b6-4:checked, #a7-4:checked ~ #b7-7:checked, #a7-7:checked ~ #b7-4:checked, #a8-4:checked ~ #b8-7:checked, #a8-7:checked ~ #b8-4:checked, #a9-4:checked ~ #b9-7:checked, #a9-7:checked ~ #b9-4:checked, #a10-4:checked ~ #b10-7:checked, #a10-7:checked ~ #b10-4:checked) .k7 { pointer-events: none; }
+.spiel:has(#a1-4:checked ~ #b1-7:checked, #a1-7:checked ~ #b1-4:checked, #a2-4:checked ~ #b2-7:checked, #a2-7:checked ~ #b2-4:checked, #a3-4:checked ~ #b3-7:checked, #a3-7:checked ~ #b3-4:checked, #a4-4:checked ~ #b4-7:checked, #a4-7:checked ~ #b4-4:checked, #a5-4:checked ~ #b5-7:checked, #a5-7:checked ~ #b5-4:checked, #a6-4:checked ~ #b6-7:checked, #a6-7:checked ~ #b6-4:checked, #a7-4:checked ~ #b7-7:checked, #a7-7:checked ~ #b7-4:checked, #a8-4:checked ~ #b8-7:checked, #a8-7:checked ~ #b8-4:checked, #a9-4:checked ~ #b9-7:checked, #a9-7:checked ~ #b9-4:checked, #a10-4:checked ~ #b10-7:checked, #a10-7:checked ~ #b10-4:checked) .i.c7 { display: none !important; }
+.spiel:has(.c7:focus-visible) .k7 .rueck { outline: 2px solid var(--focus); outline-offset: 3px; }
+.spiel:has(#a1-8:checked):not(:has(.ga2:checked)) .k8 .vorn,
+.spiel:has(#b1-8:checked):not(:has(.ga2:checked)) .k8 .vorn,
+.spiel:has(#a2-8:checked):not(:has(.ga3:checked)) .k8 .vorn,
+.spiel:has(#b2-8:checked):not(:has(.ga3:checked)) .k8 .vorn,
+.spiel:has(#a3-8:checked):not(:has(.ga4:checked)) .k8 .vorn,
+.spiel:has(#b3-8:checked):not(:has(.ga4:checked)) .k8 .vorn,
+.spiel:has(#a4-8:checked):not(:has(.ga5:checked)) .k8 .vorn,
+.spiel:has(#b4-8:checked):not(:has(.ga5:checked)) .k8 .vorn,
+.spiel:has(#a5-8:checked):not(:has(.ga6:checked)) .k8 .vorn,
+.spiel:has(#b5-8:checked):not(:has(.ga6:checked)) .k8 .vorn,
+.spiel:has(#a6-8:checked):not(:has(.ga7:checked)) .k8 .vorn,
+.spiel:has(#b6-8:checked):not(:has(.ga7:checked)) .k8 .vorn,
+.spiel:has(#a7-8:checked):not(:has(.ga8:checked)) .k8 .vorn,
+.spiel:has(#b7-8:checked):not(:has(.ga8:checked)) .k8 .vorn,
+.spiel:has(#a8-8:checked):not(:has(.ga9:checked)) .k8 .vorn,
+.spiel:has(#b8-8:checked):not(:has(.ga9:checked)) .k8 .vorn,
+.spiel:has(#a9-8:checked):not(:has(.ga10:checked)) .k8 .vorn,
+.spiel:has(#b9-8:checked):not(:has(.ga10:checked)) .k8 .vorn,
+.spiel:has(#a10-8:checked) .k8 .vorn,
+.spiel:has(#b10-8:checked) .k8 .vorn { opacity: 1; }
+.spiel:has(#a1-2:checked ~ #b1-8:checked, #a1-8:checked ~ #b1-2:checked, #a2-2:checked ~ #b2-8:checked, #a2-8:checked ~ #b2-2:checked, #a3-2:checked ~ #b3-8:checked, #a3-8:checked ~ #b3-2:checked, #a4-2:checked ~ #b4-8:checked, #a4-8:checked ~ #b4-2:checked, #a5-2:checked ~ #b5-8:checked, #a5-8:checked ~ #b5-2:checked, #a6-2:checked ~ #b6-8:checked, #a6-8:checked ~ #b6-2:checked, #a7-2:checked ~ #b7-8:checked, #a7-8:checked ~ #b7-2:checked, #a8-2:checked ~ #b8-8:checked, #a8-8:checked ~ #b8-2:checked, #a9-2:checked ~ #b9-8:checked, #a9-8:checked ~ #b9-2:checked, #a10-2:checked ~ #b10-8:checked, #a10-8:checked ~ #b10-2:checked) .k8 .vorn { opacity: 1 !important; box-shadow: inset 0 0 0 2px var(--rule), 0 0 18px var(--glow); }
+.spiel:has(#a1-2:checked ~ #b1-8:checked, #a1-8:checked ~ #b1-2:checked, #a2-2:checked ~ #b2-8:checked, #a2-8:checked ~ #b2-2:checked, #a3-2:checked ~ #b3-8:checked, #a3-8:checked ~ #b3-2:checked, #a4-2:checked ~ #b4-8:checked, #a4-8:checked ~ #b4-2:checked, #a5-2:checked ~ #b5-8:checked, #a5-8:checked ~ #b5-2:checked, #a6-2:checked ~ #b6-8:checked, #a6-8:checked ~ #b6-2:checked, #a7-2:checked ~ #b7-8:checked, #a7-8:checked ~ #b7-2:checked, #a8-2:checked ~ #b8-8:checked, #a8-8:checked ~ #b8-2:checked, #a9-2:checked ~ #b9-8:checked, #a9-8:checked ~ #b9-2:checked, #a10-2:checked ~ #b10-8:checked, #a10-8:checked ~ #b10-2:checked) .k8 { pointer-events: none; }
+.spiel:has(#a1-2:checked ~ #b1-8:checked, #a1-8:checked ~ #b1-2:checked, #a2-2:checked ~ #b2-8:checked, #a2-8:checked ~ #b2-2:checked, #a3-2:checked ~ #b3-8:checked, #a3-8:checked ~ #b3-2:checked, #a4-2:checked ~ #b4-8:checked, #a4-8:checked ~ #b4-2:checked, #a5-2:checked ~ #b5-8:checked, #a5-8:checked ~ #b5-2:checked, #a6-2:checked ~ #b6-8:checked, #a6-8:checked ~ #b6-2:checked, #a7-2:checked ~ #b7-8:checked, #a7-8:checked ~ #b7-2:checked, #a8-2:checked ~ #b8-8:checked, #a8-8:checked ~ #b8-2:checked, #a9-2:checked ~ #b9-8:checked, #a9-8:checked ~ #b9-2:checked, #a10-2:checked ~ #b10-8:checked, #a10-8:checked ~ #b10-2:checked) .i.c8 { display: none !important; }
+.spiel:has(.c8:focus-visible) .k8 .rueck { outline: 2px solid var(--focus); outline-offset: 3px; }
+.spiel:has(.gb1:checked) .zm1 { counter-increment: zug; }
+.spiel:has(.gb2:checked) .zm2 { counter-increment: zug; }
+.spiel:has(.gb3:checked) .zm3 { counter-increment: zug; }
+.spiel:has(.gb4:checked) .zm4 { counter-increment: zug; }
+.spiel:has(.gb5:checked) .zm5 { counter-increment: zug; }
+.spiel:has(.gb6:checked) .zm6 { counter-increment: zug; }
+.spiel:has(.gb7:checked) .zm7 { counter-increment: zug; }
+.spiel:has(.gb8:checked) .zm8 { counter-increment: zug; }
+.spiel:has(.gb9:checked) .zm9 { counter-increment: zug; }
+.spiel:has(.gb10:checked) .zm10 { counter-increment: zug; }
+.spiel:has(#a1-1:checked ~ #b1-6:checked, #a1-6:checked ~ #b1-1:checked, #a2-1:checked ~ #b2-6:checked, #a2-6:checked ~ #b2-1:checked, #a3-1:checked ~ #b3-6:checked, #a3-6:checked ~ #b3-1:checked, #a4-1:checked ~ #b4-6:checked, #a4-6:checked ~ #b4-1:checked, #a5-1:checked ~ #b5-6:checked, #a5-6:checked ~ #b5-1:checked, #a6-1:checked ~ #b6-6:checked, #a6-6:checked ~ #b6-1:checked, #a7-1:checked ~ #b7-6:checked, #a7-6:checked ~ #b7-1:checked, #a8-1:checked ~ #b8-6:checked, #a8-6:checked ~ #b8-1:checked, #a9-1:checked ~ #b9-6:checked, #a9-6:checked ~ #b9-1:checked, #a10-1:checked ~ #b10-6:checked, #a10-6:checked ~ #b10-1:checked) .pm1 { counter-increment: paare; }
+.spiel:has(#a1-2:checked ~ #b1-8:checked, #a1-8:checked ~ #b1-2:checked, #a2-2:checked ~ #b2-8:checked, #a2-8:checked ~ #b2-2:checked, #a3-2:checked ~ #b3-8:checked, #a3-8:checked ~ #b3-2:checked, #a4-2:checked ~ #b4-8:checked, #a4-8:checked ~ #b4-2:checked, #a5-2:checked ~ #b5-8:checked, #a5-8:checked ~ #b5-2:checked, #a6-2:checked ~ #b6-8:checked, #a6-8:checked ~ #b6-2:checked, #a7-2:checked ~ #b7-8:checked, #a7-8:checked ~ #b7-2:checked, #a8-2:checked ~ #b8-8:checked, #a8-8:checked ~ #b8-2:checked, #a9-2:checked ~ #b9-8:checked, #a9-8:checked ~ #b9-2:checked, #a10-2:checked ~ #b10-8:checked, #a10-8:checked ~ #b10-2:checked) .pm2 { counter-increment: paare; }
+.spiel:has(#a1-3:checked ~ #b1-5:checked, #a1-5:checked ~ #b1-3:checked, #a2-3:checked ~ #b2-5:checked, #a2-5:checked ~ #b2-3:checked, #a3-3:checked ~ #b3-5:checked, #a3-5:checked ~ #b3-3:checked, #a4-3:checked ~ #b4-5:checked, #a4-5:checked ~ #b4-3:checked, #a5-3:checked ~ #b5-5:checked, #a5-5:checked ~ #b5-3:checked, #a6-3:checked ~ #b6-5:checked, #a6-5:checked ~ #b6-3:checked, #a7-3:checked ~ #b7-5:checked, #a7-5:checked ~ #b7-3:checked, #a8-3:checked ~ #b8-5:checked, #a8-5:checked ~ #b8-3:checked, #a9-3:checked ~ #b9-5:checked, #a9-5:checked ~ #b9-3:checked, #a10-3:checked ~ #b10-5:checked, #a10-5:checked ~ #b10-3:checked) .pm3 { counter-increment: paare; }
+.spiel:has(#a1-4:checked ~ #b1-7:checked, #a1-7:checked ~ #b1-4:checked, #a2-4:checked ~ #b2-7:checked, #a2-7:checked ~ #b2-4:checked, #a3-4:checked ~ #b3-7:checked, #a3-7:checked ~ #b3-4:checked, #a4-4:checked ~ #b4-7:checked, #a4-7:checked ~ #b4-4:checked, #a5-4:checked ~ #b5-7:checked, #a5-7:checked ~ #b5-4:checked, #a6-4:checked ~ #b6-7:checked, #a6-7:checked ~ #b6-4:checked, #a7-4:checked ~ #b7-7:checked, #a7-7:checked ~ #b7-4:checked, #a8-4:checked ~ #b8-7:checked, #a8-7:checked ~ #b8-4:checked, #a9-4:checked ~ #b9-7:checked, #a9-7:checked ~ #b9-4:checked, #a10-4:checked ~ #b10-7:checked, #a10-7:checked ~ #b10-4:checked) .pm4 { counter-increment: paare; }
+.spiel:has(#a1-1:checked ~ #b1-6:checked, #a1-6:checked ~ #b1-1:checked, #a2-1:checked ~ #b2-6:checked, #a2-6:checked ~ #b2-1:checked, #a3-1:checked ~ #b3-6:checked, #a3-6:checked ~ #b3-1:checked, #a4-1:checked ~ #b4-6:checked, #a4-6:checked ~ #b4-1:checked, #a5-1:checked ~ #b5-6:checked, #a5-6:checked ~ #b5-1:checked, #a6-1:checked ~ #b6-6:checked, #a6-6:checked ~ #b6-1:checked, #a7-1:checked ~ #b7-6:checked, #a7-6:checked ~ #b7-1:checked, #a8-1:checked ~ #b8-6:checked, #a8-6:checked ~ #b8-1:checked, #a9-1:checked ~ #b9-6:checked, #a9-6:checked ~ #b9-1:checked, #a10-1:checked ~ #b10-6:checked, #a10-6:checked ~ #b10-1:checked):has(#a1-2:checked ~ #b1-8:checked, #a1-8:checked ~ #b1-2:checked, #a2-2:checked ~ #b2-8:checked, #a2-8:checked ~ #b2-2:checked, #a3-2:checked ~ #b3-8:checked, #a3-8:checked ~ #b3-2:checked, #a4-2:checked ~ #b4-8:checked, #a4-8:checked ~ #b4-2:checked, #a5-2:checked ~ #b5-8:checked, #a5-8:checked ~ #b5-2:checked, #a6-2:checked ~ #b6-8:checked, #a6-8:checked ~ #b6-2:checked, #a7-2:checked ~ #b7-8:checked, #a7-8:checked ~ #b7-2:checked, #a8-2:checked ~ #b8-8:checked, #a8-8:checked ~ #b8-2:checked, #a9-2:checked ~ #b9-8:checked, #a9-8:checked ~ #b9-2:checked, #a10-2:checked ~ #b10-8:checked, #a10-8:checked ~ #b10-2:checked):has(#a1-3:checked ~ #b1-5:checked, #a1-5:checked ~ #b1-3:checked, #a2-3:checked ~ #b2-5:checked, #a2-5:checked ~ #b2-3:checked, #a3-3:checked ~ #b3-5:checked, #a3-5:checked ~ #b3-3:checked, #a4-3:checked ~ #b4-5:checked, #a4-5:checked ~ #b4-3:checked, #a5-3:checked ~ #b5-5:checked, #a5-5:checked ~ #b5-3:checked, #a6-3:checked ~ #b6-5:checked, #a6-5:checked ~ #b6-3:checked, #a7-3:checked ~ #b7-5:checked, #a7-5:checked ~ #b7-3:checked, #a8-3:checked ~ #b8-5:checked, #a8-5:checked ~ #b8-3:checked, #a9-3:checked ~ #b9-5:checked, #a9-5:checked ~ #b9-3:checked, #a10-3:checked ~ #b10-5:checked, #a10-5:checked ~ #b10-3:checked):has(#a1-4:checked ~ #b1-7:checked, #a1-7:checked ~ #b1-4:checked, #a2-4:checked ~ #b2-7:checked, #a2-7:checked ~ #b2-4:checked, #a3-4:checked ~ #b3-7:checked, #a3-7:checked ~ #b3-4:checked, #a4-4:checked ~ #b4-7:checked, #a4-7:checked ~ #b4-4:checked, #a5-4:checked ~ #b5-7:checked, #a5-7:checked ~ #b5-4:checked, #a6-4:checked ~ #b6-7:checked, #a6-7:checked ~ #b6-4:checked, #a7-4:checked ~ #b7-7:checked, #a7-7:checked ~ #b7-4:checked, #a8-4:checked ~ #b8-7:checked, #a8-7:checked ~ #b8-4:checked, #a9-4:checked ~ #b9-7:checked, #a9-7:checked ~ #b9-4:checked, #a10-4:checked ~ #b10-7:checked, #a10-7:checked ~ #b10-4:checked) .win { display: block; }
+.spiel:has(.gb10:checked):not(:has(#a1-1:checked ~ #b1-6:checked, #a1-6:checked ~ #b1-1:checked, #a2-1:checked ~ #b2-6:checked, #a2-6:checked ~ #b2-1:checked, #a3-1:checked ~ #b3-6:checked, #a3-6:checked ~ #b3-1:checked, #a4-1:checked ~ #b4-6:checked, #a4-6:checked ~ #b4-1:checked, #a5-1:checked ~ #b5-6:checked, #a5-6:checked ~ #b5-1:checked, #a6-1:checked ~ #b6-6:checked, #a6-6:checked ~ #b6-1:checked, #a7-1:checked ~ #b7-6:checked, #a7-6:checked ~ #b7-1:checked, #a8-1:checked ~ #b8-6:checked, #a8-6:checked ~ #b8-1:checked, #a9-1:checked ~ #b9-6:checked, #a9-6:checked ~ #b9-1:checked, #a10-1:checked ~ #b10-6:checked, #a10-6:checked ~ #b10-1:checked):has(#a1-2:checked ~ #b1-8:checked, #a1-8:checked ~ #b1-2:checked, #a2-2:checked ~ #b2-8:checked, #a2-8:checked ~ #b2-2:checked, #a3-2:checked ~ #b3-8:checked, #a3-8:checked ~ #b3-2:checked, #a4-2:checked ~ #b4-8:checked, #a4-8:checked ~ #b4-2:checked, #a5-2:checked ~ #b5-8:checked, #a5-8:checked ~ #b5-2:checked, #a6-2:checked ~ #b6-8:checked, #a6-8:checked ~ #b6-2:checked, #a7-2:checked ~ #b7-8:checked, #a7-8:checked ~ #b7-2:checked, #a8-2:checked ~ #b8-8:checked, #a8-8:checked ~ #b8-2:checked, #a9-2:checked ~ #b9-8:checked, #a9-8:checked ~ #b9-2:checked, #a10-2:checked ~ #b10-8:checked, #a10-8:checked ~ #b10-2:checked):has(#a1-3:checked ~ #b1-5:checked, #a1-5:checked ~ #b1-3:checked, #a2-3:checked ~ #b2-5:checked, #a2-5:checked ~ #b2-3:checked, #a3-3:checked ~ #b3-5:checked, #a3-5:checked ~ #b3-3:checked, #a4-3:checked ~ #b4-5:checked, #a4-5:checked ~ #b4-3:checked, #a5-3:checked ~ #b5-5:checked, #a5-5:checked ~ #b5-3:checked, #a6-3:checked ~ #b6-5:checked, #a6-5:checked ~ #b6-3:checked, #a7-3:checked ~ #b7-5:checked, #a7-5:checked ~ #b7-3:checked, #a8-3:checked ~ #b8-5:checked, #a8-5:checked ~ #b8-3:checked, #a9-3:checked ~ #b9-5:checked, #a9-5:checked ~ #b9-3:checked, #a10-3:checked ~ #b10-5:checked, #a10-5:checked ~ #b10-3:checked):has(#a1-4:checked ~ #b1-7:checked, #a1-7:checked ~ #b1-4:checked, #a2-4:checked ~ #b2-7:checked, #a2-7:checked ~ #b2-4:checked, #a3-4:checked ~ #b3-7:checked, #a3-7:checked ~ #b3-4:checked, #a4-4:checked ~ #b4-7:checked, #a4-7:checked ~ #b4-4:checked, #a5-4:checked ~ #b5-7:checked, #a5-7:checked ~ #b5-4:checked, #a6-4:checked ~ #b6-7:checked, #a6-7:checked ~ #b6-4:checked, #a7-4:checked ~ #b7-7:checked, #a7-7:checked ~ #b7-4:checked, #a8-4:checked ~ #b8-7:checked, #a8-7:checked ~ #b8-4:checked, #a9-4:checked ~ #b9-7:checked, #a9-7:checked ~ #b9-4:checked, #a10-4:checked ~ #b10-7:checked, #a10-7:checked ~ #b10-4:checked)) .lose { display: block; }
+.spiel:has(#a1-1:checked ~ #b1-6:checked, #a1-6:checked ~ #b1-1:checked, #a2-1:checked ~ #b2-6:checked, #a2-6:checked ~ #b2-1:checked, #a3-1:checked ~ #b3-6:checked, #a3-6:checked ~ #b3-1:checked, #a4-1:checked ~ #b4-6:checked, #a4-6:checked ~ #b4-1:checked, #a5-1:checked ~ #b5-6:checked, #a5-6:checked ~ #b5-1:checked, #a6-1:checked ~ #b6-6:checked, #a6-6:checked ~ #b6-1:checked, #a7-1:checked ~ #b7-6:checked, #a7-6:checked ~ #b7-1:checked, #a8-1:checked ~ #b8-6:checked, #a8-6:checked ~ #b8-1:checked, #a9-1:checked ~ #b9-6:checked, #a9-6:checked ~ #b9-1:checked, #a10-1:checked ~ #b10-6:checked, #a10-6:checked ~ #b10-1:checked):has(#a1-2:checked ~ #b1-8:checked, #a1-8:checked ~ #b1-2:checked, #a2-2:checked ~ #b2-8:checked, #a2-8:checked ~ #b2-2:checked, #a3-2:checked ~ #b3-8:checked, #a3-8:checked ~ #b3-2:checked, #a4-2:checked ~ #b4-8:checked, #a4-8:checked ~ #b4-2:checked, #a5-2:checked ~ #b5-8:checked, #a5-8:checked ~ #b5-2:checked, #a6-2:checked ~ #b6-8:checked, #a6-8:checked ~ #b6-2:checked, #a7-2:checked ~ #b7-8:checked, #a7-8:checked ~ #b7-2:checked, #a8-2:checked ~ #b8-8:checked, #a8-8:checked ~ #b8-2:checked, #a9-2:checked ~ #b9-8:checked, #a9-8:checked ~ #b9-2:checked, #a10-2:checked ~ #b10-8:checked, #a10-8:checked ~ #b10-2:checked):has(#a1-3:checked ~ #b1-5:checked, #a1-5:checked ~ #b1-3:checked, #a2-3:checked ~ #b2-5:checked, #a2-5:checked ~ #b2-3:checked, #a3-3:checked ~ #b3-5:checked, #a3-5:checked ~ #b3-3:checked, #a4-3:checked ~ #b4-5:checked, #a4-5:checked ~ #b4-3:checked, #a5-3:checked ~ #b5-5:checked, #a5-5:checked ~ #b5-3:checked, #a6-3:checked ~ #b6-5:checked, #a6-5:checked ~ #b6-3:checked, #a7-3:checked ~ #b7-5:checked, #a7-5:checked ~ #b7-3:checked, #a8-3:checked ~ #b8-5:checked, #a8-5:checked ~ #b8-3:checked, #a9-3:checked ~ #b9-5:checked, #a9-5:checked ~ #b9-3:checked, #a10-3:checked ~ #b10-5:checked, #a10-5:checked ~ #b10-3:checked):has(#a1-4:checked ~ #b1-7:checked, #a1-7:checked ~ #b1-4:checked, #a2-4:checked ~ #b2-7:checked, #a2-7:checked ~ #b2-4:checked, #a3-4:checked ~ #b3-7:checked, #a3-7:checked ~ #b3-4:checked, #a4-4:checked ~ #b4-7:checked, #a4-7:checked ~ #b4-4:checked, #a5-4:checked ~ #b5-7:checked, #a5-7:checked ~ #b5-4:checked, #a6-4:checked ~ #b6-7:checked, #a6-7:checked ~ #b6-4:checked, #a7-4:checked ~ #b7-7:checked, #a7-7:checked ~ #b7-4:checked, #a8-4:checked ~ #b8-7:checked, #a8-7:checked ~ #b8-4:checked, #a9-4:checked ~ #b9-7:checked, #a9-7:checked ~ #b9-4:checked, #a10-4:checked ~ #b10-7:checked, #a10-7:checked ~ #b10-4:checked) .brett, .spiel:has(.gb10:checked) .brett { pointer-events: none; }
+.spiel:has(#a1-1:checked ~ #b1-6:checked, #a1-6:checked ~ #b1-1:checked, #a2-1:checked ~ #b2-6:checked, #a2-6:checked ~ #b2-1:checked, #a3-1:checked ~ #b3-6:checked, #a3-6:checked ~ #b3-1:checked, #a4-1:checked ~ #b4-6:checked, #a4-6:checked ~ #b4-1:checked, #a5-1:checked ~ #b5-6:checked, #a5-6:checked ~ #b5-1:checked, #a6-1:checked ~ #b6-6:checked, #a6-6:checked ~ #b6-1:checked, #a7-1:checked ~ #b7-6:checked, #a7-6:checked ~ #b7-1:checked, #a8-1:checked ~ #b8-6:checked, #a8-6:checked ~ #b8-1:checked, #a9-1:checked ~ #b9-6:checked, #a9-6:checked ~ #b9-1:checked, #a10-1:checked ~ #b10-6:checked, #a10-6:checked ~ #b10-1:checked):has(#a1-2:checked ~ #b1-8:checked, #a1-8:checked ~ #b1-2:checked, #a2-2:checked ~ #b2-8:checked, #a2-8:checked ~ #b2-2:checked, #a3-2:checked ~ #b3-8:checked, #a3-8:checked ~ #b3-2:checked, #a4-2:checked ~ #b4-8:checked, #a4-8:checked ~ #b4-2:checked, #a5-2:checked ~ #b5-8:checked, #a5-8:checked ~ #b5-2:checked, #a6-2:checked ~ #b6-8:checked, #a6-8:checked ~ #b6-2:checked, #a7-2:checked ~ #b7-8:checked, #a7-8:checked ~ #b7-2:checked, #a8-2:checked ~ #b8-8:checked, #a8-8:checked ~ #b8-2:checked, #a9-2:checked ~ #b9-8:checked, #a9-8:checked ~ #b9-2:checked, #a10-2:checked ~ #b10-8:checked, #a10-8:checked ~ #b10-2:checked):has(#a1-3:checked ~ #b1-5:checked, #a1-5:checked ~ #b1-3:checked, #a2-3:checked ~ #b2-5:checked, #a2-5:checked ~ #b2-3:checked, #a3-3:checked ~ #b3-5:checked, #a3-5:checked ~ #b3-3:checked, #a4-3:checked ~ #b4-5:checked, #a4-5:checked ~ #b4-3:checked, #a5-3:checked ~ #b5-5:checked, #a5-5:checked ~ #b5-3:checked, #a6-3:checked ~ #b6-5:checked, #a6-5:checked ~ #b6-3:checked, #a7-3:checked ~ #b7-5:checked, #a7-5:checked ~ #b7-3:checked, #a8-3:checked ~ #b8-5:checked, #a8-5:checked ~ #b8-3:checked, #a9-3:checked ~ #b9-5:checked, #a9-5:checked ~ #b9-3:checked, #a10-3:checked ~ #b10-5:checked, #a10-5:checked ~ #b10-3:checked):has(#a1-4:checked ~ #b1-7:checked, #a1-7:checked ~ #b1-4:checked, #a2-4:checked ~ #b2-7:checked, #a2-7:checked ~ #b2-4:checked, #a3-4:checked ~ #b3-7:checked, #a3-7:checked ~ #b3-4:checked, #a4-4:checked ~ #b4-7:checked, #a4-7:checked ~ #b4-4:checked, #a5-4:checked ~ #b5-7:checked, #a5-7:checked ~ #b5-4:checked, #a6-4:checked ~ #b6-7:checked, #a6-7:checked ~ #b6-4:checked, #a7-4:checked ~ #b7-7:checked, #a7-7:checked ~ #b7-4:checked, #a8-4:checked ~ #b8-7:checked, #a8-7:checked ~ #b8-4:checked, #a9-4:checked ~ #b9-7:checked, #a9-7:checked ~ #b9-4:checked, #a10-4:checked ~ #b10-7:checked, #a10-7:checked ~ #b10-4:checked) .i, .spiel:has(.gb10:checked) .i { display: none !important; }
