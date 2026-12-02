@@ -28,7 +28,7 @@ Webseite der Dachmarke **Ottaris** unter `ottaris.com`. Gemeinsame Regeln: `../.
 | `img/sterne-*.svg` | Sternenfelder, erzeugt mit `werkzeug/sterne.cjs` (fester Zufall) |
 | `og.png` | Vorschaubild beim Teilen des Links (1200 × 630): neues Zeichen, Schriftzug, Satz auf Nachthimmel, gerendert aus einer kurzen Wegwerf-HTML mit `style.css` |
 | `fonts/` | Plus Jakarta Sans (variabel, nur lateinisch) mit `OFL.txt` |
-| `.github/workflows/deploy.yml` | Key-Scan, Prüfung „nichts von außen, keine Skripte“, Seite zusammenstellen, Pages |
+| `.github/workflows/deploy.yml` | Key-Scan, Prüfung „nichts von außen, keine Skripte“, Platzhalter-Prüfung, Seite zusammenstellen (mit Versionsstempel), Pages. **Veröffentlichen wird bis zu dreimal versucht** (Pause 30 und 60 s, ohne neuen Upload): GitHub findet das Paket manchmal erst später („No artifacts named github-pages“, 2.12.2026 bei etwa jedem zweiten Deploy). Scheitert trotzdem alles: neuen Lauf mit `gh api -X POST repos/Cyb3rshade/ottaris-web/actions/workflows/deploy.yml/dispatches -f ref=main` starten, **nicht** „Re-run failed jobs“ (lädt das Paket nochmal hoch, dann „Multiple artifacts“) |
 
 ## Regeln
 
