@@ -40,7 +40,9 @@ Lokal mit `python3 -m http.server` im Ordner starten, dann im Browser bei 320, 3
 
 ## Ideen für später
 
-- Sidequest als zweite App-Karte (mit Link), private Apps nur mit Beschreibung. Kontakt, Impressum, Datenschutz.
+- **Animationen und Eastereggs** (Melvin 2.12.2026: machen wir später, erst Reihenfolge klären). Alle ohne JavaScript (Regel „keine Skripte“ bleibt): 1) Hero-Zeichen funkelt: Leitstern pulsiert, Wellen unter dem Otter wiegen (animierte Kopie des Zeichens, der Master von Melvin bleibt unverändert). 2) Sternschnuppen-Regen per Tipp auf das Zeichen (verstecktes Häkchen mit CSS, zweiter Tipp beendet). 3) Sanftes Einblenden beim Scrollen (`animation-timeline: view()`, in Browsern ohne Unterstützung erscheint alles sofort). 4) Rare-Drop-Symbol funkelt und Kachel hebt sich beim Überfahren. 5) 404-Seite mit neugierigem Otter, der dem Stern folgt. 6) Gruß im Quelltext (HTML-Kommentar). Nicht möglich ohne Skripte: Konami-Code. Melvins Vorschlag war das Paket 1, 2, 3 und 6. Alles mit `prefers-reduced-motion` abschalten.
+- Sidequest als zweite App-Karte (mit Link), private Apps nur mit Beschreibung. Kontakt, Impressum.
 - Echte Rare-Drop-Bildschirmfotos statt der Illustration (Kartenbilder sind Konami-Rechte, dann lieber Beispielkarten ohne Motiv).
 - Englische Fassung, weil `.com`.
 - `ottaris.de` leitet auf `ottaris.com` weiter (siehe Anleitung).
+- **Kit:** `OTTARIS.md` und das neue Logo liegen im Kit auf dem Branch `claude/yugioh-card-database-app-dbnl83` (Stand 2.12.2026, noch nicht auf `main` des Kits gemergt). Logo-Quelle: `kit/logo/ottaris/master/`, Varianten per `tools/ottaris-logo/ableiten.cjs`.
