@@ -213,9 +213,8 @@ p { margin: 0; text-wrap: pretty; }
 .hero-text .actions { margin-top: 6px; }
 
 /* Wellen am unteren Rand des Startbereichs, drei Schichten treiben unterschiedlich schnell */
-.waves { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(110px, 16vw, 170px); pointer-events: none; overflow: hidden; }
+.waves { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(110px, 16vw, 170px); pointer-events: none; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 45%, transparent 100%); }
 .waves svg { position: absolute; left: 0; bottom: 0; width: 200%; max-width: none; height: 100%; }
-.waves::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, var(--bg-mid) 100%); }
 .waves .w1 { fill: var(--w1); animation: drift 30s linear infinite, swell 6s ease-in-out infinite; }
 .waves .w2 { fill: var(--w2); animation: drift 21s linear -8s infinite reverse, swell 4.8s ease-in-out -1.6s infinite; }
 .waves .w3 { fill: var(--w3); animation: drift 15s linear -4s infinite, swell 5.4s ease-in-out -3s infinite; }
@@ -512,6 +511,43 @@ footer { position: relative; z-index: 1; margin-top: clamp(56px, 9vw, 96px); pad
 .legal b { color: var(--ink); }
 .legal a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
 
+/* Eastereggs (ohne Skripte): Tipp auf das Zeichen = Sternschnuppen-Regen, sanftes Einblenden beim Scrollen */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hero-emblem { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hero-emblem img { transition: transform .35s; }
+.hero-emblem:hover img { transform: scale(1.03) rotate(-1.5deg); }
+#regen:focus-visible ~ main .hero-emblem img { outline: 2px solid var(--focus); outline-offset: 6px; border-radius: 50%; }
+.rain { display: none; position: absolute; inset: 0; overflow: hidden; }
+#regen:checked ~ .sky .rain { display: block; }
+.rain b { position: absolute; width: 150px; height: 1.6px; border-radius: 2px; background: linear-gradient(90deg, var(--shoot), transparent); opacity: 0; transform: rotate(-25deg); animation: regen 3.2s ease-in infinite; }
+.rain b:nth-child(1) { top: 4%; left: 96%; animation-delay: 0s; }
+.rain b:nth-child(2) { top: 12%; left: 70%; animation-delay: -1.1s; animation-duration: 2.6s; }
+.rain b:nth-child(3) { top: 2%; left: 52%; animation-delay: -2.2s; animation-duration: 3.8s; }
+.rain b:nth-child(4) { top: 22%; left: 90%; animation-delay: -.6s; animation-duration: 2.9s; }
+.rain b:nth-child(5) { top: 8%; left: 34%; animation-delay: -1.8s; animation-duration: 3.4s; }
+.rain b:nth-child(6) { top: 30%; left: 62%; animation-delay: -2.9s; animation-duration: 2.4s; }
+.rain b:nth-child(7) { top: 16%; left: 14%; animation-delay: -.3s; animation-duration: 4.1s; }
+.rain b:nth-child(8) { top: 40%; left: 84%; animation-delay: -1.5s; animation-duration: 3.1s; }
+.rain b:nth-child(9) { top: 26%; left: 40%; animation-delay: -3.4s; animation-duration: 2.7s; }
+.rain b:nth-child(10) { top: 48%; left: 98%; animation-delay: -2.5s; animation-duration: 3.6s; }
+.rain b:nth-child(11) { top: 6%; left: 78%; animation-delay: -3.8s; animation-duration: 3.3s; }
+.rain b:nth-child(12) { top: 36%; left: 22%; animation-delay: -.9s; animation-duration: 4.4s; }
+@keyframes regen {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-25deg); }
+  8% { opacity: .95; }
+  50%, 100% { opacity: 0; transform: translate(-560px, 261px) rotate(-25deg); }
+}
+
+/* Abschnitte gleiten beim Scrollen sanft ein, in Browsern ohne Unterstützung erscheint alles sofort */
+@keyframes reveal { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sec-head, .facts ul, .app-tile, .soon-card, .principles li, .about-text, .about-mark, .feat li, .legal, .peek-nav, .peek-stage {
+      animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
 /* Ab Tablet */
 @media (min-width: 720px) {
   .hero-grid { grid-template-columns: 1.15fr .85fr; }
@@ -543,4 +579,5 @@ footer { position: relative; z-index: 1; margin-top: clamp(56px, 9vw, 96px); pad
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .sky .shoot { display: none; }
   .pocket.has::after { display: none; }
+  .rain { display: none !important; }
 }
